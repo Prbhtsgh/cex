@@ -1,5 +1,33 @@
 import {Router} from "express";
+import { signup } from "../services/auth.service.ts";
+import { AppError } from "../utils/AppError.ts";
 
 const router = Router();
+
+const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,15}$/;
+
+router.post("/signup", async(req, res) => {
+    const {username, email, password} = req.body ?? {};
+
+    if(typeof username !== "string" || typeof email !== "string" || typeof password !== "string" ||
+        !username || !email || !password
+    ){
+        throw new AppError(400, "All fields are required");
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanUsername = username.trim().toLowerCase();
+    if(!USERNAME_REGEX.test(cleanUsername)){
+        throw new AppError(400, "Username must be 3-15 characters: letters, numbers or _");
+    }
+    if(!cleanEmail || cleanEmail.length > 254){
+        throw new AppError(400, "Email can be at most 254 characters");
+    }
+    if(password.length < 8 || password.length > 128){
+        throw new AppError(400, "Password must be 8-128 characters");
+    }
+
+    const user = await signup(cleanUsername, cleanEmail, password);
+    return res.status(201).json({message: "User created", user});
+})
 
 export default router;
