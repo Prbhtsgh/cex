@@ -1,6 +1,6 @@
 import {Router} from "express";
 import {pool} from "../db/index.ts";
-import { signup, login } from "../services/auth.service.ts";
+import { signup, login, refresh, logout } from "../services/auth.service.ts";
 import { AppError } from "../utils/AppError.ts";
 import { verifyJWT } from "../middlewares/auth.middleware.ts";
 import { findByUserId } from "../models/user.ts";
@@ -52,5 +52,24 @@ router.get("/me", verifyJWT, async(_req, res) => {
     }
     return res.status(200).json({user});
 });
+
+router.post("/refresh", async(req, res) => {
+    const {refreshToken} = req.body ?? {};
+    if(typeof refreshToken !== "string" || !refreshToken){
+        throw new AppError(400, "Refresh token is required");
+    }
+
+    const tokens = await refresh(refreshToken);
+    return res.status(200).json(tokens);
+});
+
+router.post("/logout", async(req, res) => {
+    const {refreshToken} = req.body ?? {};
+    if(typeof refreshToken !== "string" || !refreshToken){
+        throw new AppError(400, "Refresh token is required");
+    }
+    await logout(refreshToken);
+    return res.status(204).send();
+})
 
 export default router;
