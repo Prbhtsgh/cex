@@ -64,3 +64,24 @@ export const createWalletTransaction = async (
         [userId, asset, type, availableChange, heldChange]
     );
 };
+
+export const findTransactionsByUserId = async (
+    db: Pool | PoolClient,
+    userId: number,
+    asset: string | null,
+    limit: number,
+    cursor: number | null
+) => {
+    const result = await db.query(
+        `SELECT t.id, t.asset, t.type, t.available_change, t.held_change, t.created_at, a.decimals
+        FROM wallet_transactions t
+        JOIN assets a ON a.symbol = t.asset
+        WHERE t.user_id = $1
+        AND ($2::text IS NULL OR T.asset = $2)
+        AND ($3::int IS NULL OR t.id < $3)
+        ORDER BY t.id DESC
+        LIMIT $4`,
+        [userId, asset, cursor, limit + 1]
+    );
+    return result.rows;
+}
