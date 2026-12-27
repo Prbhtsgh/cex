@@ -20,3 +20,26 @@ CREATE TABLE refresh_tokens (
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TYPE transaction_type AS ENUM ('deposit', 'withdrawal', 'order_hold', 'order_release', 'trade');
+
+CREATE TABLE wallets (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    asset VARCHAR(10) NOT NULL REFERENCES assets(symbol),
+    available BIGINT NOT NULL DEFAULT 0 CHECK (available >= 0),
+    held BIGINT NOT NULL DEFAULT 0 CHECK (held >= 0),
+    PRIMARY KEY(user_id, asset)
+);
+
+CREATE TABLE wallet_transactions (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    asset VARCHAR(10) NOT NULL REFERENCES assets(symbol),
+    type transaction_type NOT NULL,
+    available_change BIGINT NOT NULL DEFAULT 0,
+    held_change BIGINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (available_change <> 0 OR held_change <> 0)
+);
+
+CREATE INDEX wallet_transactions_user_idx ON wallet_transactions (user_id, id DESC);
