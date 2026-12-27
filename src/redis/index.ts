@@ -13,7 +13,10 @@ redis.on("error", (error) => {
     console.error("Redis error", error);
 });
 
+redis.on("ready", () => {
+    console.log("Connected to Redis");
+})
+
 export const connectRedis = async () => {
     await redis.connect();
-    console.log("Connected to Redis");
 };
