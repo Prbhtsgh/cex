@@ -14,3 +14,20 @@ export const findWalletsByUserId = async (
     );
     return result.rows;
 };
+
+export const addAvailable = async (
+    db: Pool | PoolClient,
+    userId: number,
+    asset: string,
+    amount: bigint
+) => {
+    const result = await db.query(
+        `INSERT INTO wallets (user_id, asset, available)
+        VALUES($1, $2, $3)
+        ON CONFLICT (user_id, asset)
+        DO UPDATE SET available = wallets.available + EXCLUDED.available
+        RETURNING asset, available, held`,
+        [userId, asset, amount]
+    );
+    return result.rows[0];
+}
