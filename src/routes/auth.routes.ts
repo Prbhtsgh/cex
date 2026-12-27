@@ -4,12 +4,13 @@ import { signup, login, refresh, logout } from "../services/auth.service.ts";
 import { AppError } from "../utils/AppError.ts";
 import { verifyJWT } from "../middlewares/auth.middleware.ts";
 import { findByUserId } from "../models/user.ts";
+import { loginLimiter, signupLimiter, resetLoginLimit } from "../middlewares/rateLimit.middleware.ts";
 
 const router = Router();
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,15}$/;
 
-router.post("/signup", async(req, res) => {
+router.post("/signup", signupLimiter, async(req, res) => {
     const {username, email, password} = req.body ?? {};
 
     if(typeof username !== "string" || typeof email !== "string" || typeof password !== "string" ||
@@ -33,7 +34,7 @@ router.post("/signup", async(req, res) => {
     return res.status(201).json({message: "User created", user});
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
     const {username, password} = req.body ?? {};
     if(typeof username !== "string" || typeof password !== "string" || !username || !password){
         throw new AppError(400, "Username and password are required");
@@ -42,6 +43,7 @@ router.post("/login", async (req, res) => {
     const cleanUsername = username.trim().toLowerCase();
 
     const token = await login(cleanUsername, password);
+    await resetLoginLimit(cleanUsername);
     return res.status(200).json({message: "Login successful", ...token});
 });
 
