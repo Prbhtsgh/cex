@@ -1,5 +1,5 @@
 import {Router} from "express";
-import { signup } from "../services/auth.service.ts";
+import { signup, login } from "../services/auth.service.ts";
 import { AppError } from "../utils/AppError.ts";
 
 const router = Router();
@@ -28,6 +28,18 @@ router.post("/signup", async(req, res) => {
 
     const user = await signup(cleanUsername, cleanEmail, password);
     return res.status(201).json({message: "User created", user});
-})
+});
+
+router.post("/login", async (req, res) => {
+    const {username, password} = req.body ?? {};
+    if(typeof username !== "string" || typeof password !== "string" || !username || !password){
+        throw new AppError(400, "Username and password are required");
+    }
+    
+    const cleanUsername = username.trim().toLowerCase();
+
+    const token = await login(cleanUsername, password);
+    return res.status(200).json({message: "Login successful", ...token});
+});
 
 export default router;
