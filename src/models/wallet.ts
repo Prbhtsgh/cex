@@ -46,4 +46,21 @@ export const subtractAvailable = async (
         [userId, asset, amount]
     );
     return result.rows[0];
-}
+};
+
+type TransactionType = "deposit" | "withdrawal" | "order_hold" | "order_release" | "trade";
+
+export const createWalletTransaction = async (
+    db: Pool | PoolClient,
+    userId: number,
+    asset: string,
+    type: TransactionType,
+    availableChange: bigint,
+    heldChange: bigint
+) => {
+    await db.query(
+        `INSERT INTO wallet_transactions (user_id, asset, type, available_change, held_change)
+        VALUES ($1, $2, $3, $4, $5)`,
+        [userId, asset, type, availableChange, heldChange]
+    );
+};
