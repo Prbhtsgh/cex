@@ -7,7 +7,7 @@ export const findAssetBySymbol = async(
     const result = await db.query(
         `SELECT symbol, name, decimals
         FROM assets
-        WHERE symbols = $1`,
+        WHERE symbol = $1`,
         [symbol]
     );
     return result.rows[0];

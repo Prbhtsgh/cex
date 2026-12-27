@@ -1,6 +1,6 @@
 import {pool, withTransaction} from "../db/index.ts";
 import { findAssetBySymbol } from "../models/asset.ts";
-import { findWalletsByUserId, createWalletTransaction, addAvailable, subtractAvailable } from "../models/wallet.ts";
+import { findWalletsByUserId, createWalletTransaction, addAvailable, subtractAvailable, findTransactionsByUserId } from "../models/wallet.ts";
 import { formatAmount, parseAmount } from "../utils/amount.ts";
 import {AppError} from "../utils/AppError.ts";
 
@@ -62,4 +62,26 @@ export const withdraw = async (userId: number, symbol: string, amountText: unkno
             held: formatAmount(BigInt(wallet.held), asset.decimals),
         };
     });
+};
+
+export const listTransactions = async(userId: number, asset: string | null, limit: number, cursor: number | null) => {
+    if(asset !== null && !(await findAssetBySymbol(pool, asset))){
+        throw new AppError(404, "Asset not found");
+    }
+
+    const rows = await findTransactionsByUserId(pool, userId, asset, limit, cursor);
+    const hasMore = rows.length > limit;
+    const page = rows.slice(0, limit);
+
+    return {
+        transactions: page.map((row) => ({
+            id: row.id,
+            asset: row.asset,
+            type: row.type,
+            available_change: formatAmount(BigInt(row.available_change), row.decimals),
+            held_change: formatAmount(BigInt(row.held_change), row.decimals),
+            created_at: row.created_at,
+        })),
+        next_cursor: hasMore ? page.at(-1).id: null,
+    };
 };
