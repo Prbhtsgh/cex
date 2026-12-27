@@ -38,7 +38,7 @@ export const deposit = async (userId: number, symbol: string, amountText: unknow
     });
 };
 
-export const withdrawal = async (userId: number, symbol: string, amountText: unknown) => {
+export const withdraw = async (userId: number, symbol: string, amountText: unknown) => {
     const asset = await findAssetBySymbol(pool, symbol);
     if(!asset){
         throw new AppError(404, "Asset not found");
