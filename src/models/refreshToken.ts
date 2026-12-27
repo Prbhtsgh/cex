@@ -7,3 +7,23 @@ export const saveRefreshToken = async(db: Pool | PoolClient, userId: number, tok
         [userId, tokenHash, expiresAt]
     );
 };
+
+export const consumeRefreshToken = async(
+    db: Pool | PoolClient,
+    tokenHash: string
+) => {
+    const result = await db.query(
+        `DELETE FROM refresh_tokens
+        WHERE token_hash = $1
+        RETURNING user_id, expires_at`,
+        [tokenHash]
+    );
+    return result.rows[0];
+};
+
+export const deleteRefreshToken = async (db: Pool | PoolClient, tokenHash: string) => {
+    await db.query(
+        `DELETE FROM refresh_tokens WHERE token_hash = $1`,
+        [tokenHash]
+    );
+};
