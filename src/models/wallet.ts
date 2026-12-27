@@ -1,6 +1,6 @@
 import type {Pool, PoolClient} from "pg";
 
-export const findWalletByUserId = async (
+export const findWalletsByUserId = async (
     db: Pool | PoolClient,
     userId: number
 ) => {
