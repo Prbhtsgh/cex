@@ -30,4 +30,20 @@ export const addAvailable = async (
         [userId, asset, amount]
     );
     return result.rows[0];
+};
+
+export const subtractAvailable = async (
+    db: Pool | PoolClient,
+    userId: number,
+    asset: string,
+    amount: bigint
+) => {
+    const result = await db.query(
+        `UPDATE wallets
+        SET available = available - $3
+        WHERE user_id = $1 AND asset = $2 AND available >= $3
+        RETURNING asset, available, held`,
+        [userId, asset, amount]
+    );
+    return result.rows[0];
 }
