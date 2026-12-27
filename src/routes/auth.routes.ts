@@ -1,6 +1,9 @@
 import {Router} from "express";
+import {pool} from "../db/index.ts";
 import { signup, login } from "../services/auth.service.ts";
 import { AppError } from "../utils/AppError.ts";
+import { verifyJWT } from "../middlewares/auth.middleware.ts";
+import { findByUserId } from "../models/user.ts";
 
 const router = Router();
 
@@ -40,6 +43,14 @@ router.post("/login", async (req, res) => {
 
     const token = await login(cleanUsername, password);
     return res.status(200).json({message: "Login successful", ...token});
+});
+
+router.get("/me", verifyJWT, async(_req, res) => {
+    const user = await findByUserId(pool, res.locals.userId);
+    if(!user){
+        throw new AppError(404, "User not found");
+    }
+    return res.status(200).json({user});
 });
 
 export default router;
