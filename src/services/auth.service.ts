@@ -1,6 +1,7 @@
 import {pool, withTransaction} from "../db/index.ts";
+import jwt from "jsonwebtoken";
 import { AppError } from "../utils/AppError.ts";
-import { createUser } from "../models/user.ts";
+import { createUser, findByUsername } from "../models/user.ts";
 
 export const signup = async (username: string, email: string, password: string) => {
     const passwordHash = await Bun.password.hash(password);
@@ -21,4 +22,21 @@ export const signup = async (username: string, email: string, password: string) 
         }
         throw err;
     }
+};
+
+export const login = async(username: string, password: string) => {
+    const user = await findByUsername(pool, username);
+    if(!user){
+        throw new AppError(401, "Invalid username or password");
+    }
+    const valid = await Bun.password.verify(password, user.password_hash);
+    if(!valid){
+        throw new AppError(401, "Invalid username or password");
+    }
+    const secret = process.env.JWT_SECRET;
+    if(!secret){
+        throw new Error("JWT_SECRET is not set");
+    }
+
+    return jwt.sign({id: user.id}, secret, {expiresIn: "1d"});
 };
