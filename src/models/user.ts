@@ -13,4 +13,17 @@ export const createUser = async(
         [username, email, passwordHash]
     );
     return result.rows[0];
+};
+
+export const findByUsername = async(
+    db: Pool | PoolClient,
+    username: string
+) => {
+    const result = await db.query(
+        `SELECT id, username, email, password_hash, is_admin, created_at
+        FROM users
+        WHERE username = $1`,
+        [username]
+    );
+    return result.rows[0];
 }
