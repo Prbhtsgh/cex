@@ -1,6 +1,6 @@
 import {pool, withTransaction} from "../db/index.ts";
 import { findAssetBySymbol } from "../models/asset.ts";
-import { findWalletsByUserId, createWalletTransaction, addAvailable } from "../models/wallet.ts";
+import { findWalletsByUserId, createWalletTransaction, addAvailable, subtractAvailable } from "../models/wallet.ts";
 import { formatAmount, parseAmount } from "../utils/amount.ts";
 import {AppError} from "../utils/AppError.ts";
 
@@ -30,6 +30,32 @@ export const deposit = async (userId: number, symbol: string, amountText: unknow
     return withTransaction(async(client) => {
         const wallet = await addAvailable(client, userId, asset.symbol, amount);
         await createWalletTransaction(client, userId, asset.symbol, "deposit", amount, 0n);
+        return {
+            asset: wallet.asset,
+            available: formatAmount(BigInt(wallet.available), asset.decimals),
+            held: formatAmount(BigInt(wallet.held), asset.decimals),
+        };
+    });
+};
+
+export const withdrawal = async (userId: number, symbol: string, amountText: unknown) => {
+    const asset = await findAssetBySymbol(pool, symbol);
+    if(!asset){
+        throw new AppError(404, "Asset not found");
+    }
+
+    const amount = parseAmount(amountText, asset.decimals);
+    const max = MAX_WHOLE_UNITS * 10n ** BigInt(asset.decimals);
+    if(amount === null || amount === 0n || amount > max){
+        throw new AppError(400, "Invalid amount");
+    }
+
+    return withTransaction(async(client) => {
+        const wallet = await subtractAvailable(client, userId, asset.symbol, amount);
+        if(!wallet){
+            throw new AppError(409, "Not enough balance");
+        }
+        await createWalletTransaction(client, userId, asset.symbol, "withdrawal", -amount, 0n);
         return {
             asset: wallet.asset,
             available: formatAmount(BigInt(wallet.available), asset.decimals),
