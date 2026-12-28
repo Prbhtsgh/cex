@@ -97,3 +97,11 @@ CREATE TABLE trades(
     CHECK (buy_order_id <> sell_order_id)
 );
 
+CREATE INDEX trades_market_idx ON trades (market_id, id DESC);
+CREATE INDEX trades_buy_order_idx ON trades (buy_order_id);
+CREATE INDEX trades_sell_order_idc ON trades (sell_order_id);
+
+ALTER TABLE wallet_transactions
+    ADD COLUMN order_id INTEGER REFERENCES orders(id),
+    ADD COLUMN trade_id INTEGER REFERENCES trades(id);
+
