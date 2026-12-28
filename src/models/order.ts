@@ -42,3 +42,34 @@ export const fillOrder = async (db: PoolClient, id: number, quantiy: bigint) => 
     );
     return result.rows[0];
 };
+
+export const cancelOrder = async (db: PoolClient, id: number) => {
+    const result = await db.query(
+        `UPDATE orders
+        SET status = 'cancelled
+        WHERE id = $1 AND status = 'open'
+        RETURNING *`,
+        [id]
+    );
+    return result.rows[0];
+};
+
+export const findRestingOrders = async(
+    db: PoolClient,
+    marketId: number,
+    side: Side,
+    priceLimit: bigint | null
+) => {
+    const comparison = side === "sell" ? "<=" : ">=";
+    const direction = side === "sell" ? "ASC" : "DESC";
+    const result = await db.query(
+        `SELECT id, user_id, price, remaining_quantity
+        FROM orders
+        WHERE market_id = $1 AND side = $2 AND status = 'open'
+        AND ($3::bigint IS NULL OR price ${comparison} $3)
+        ORDER BY price ${direction}, id ASC
+        FOR UPDATE`,
+        [marketId, side, priceLimit]
+    );
+    return result.rows;
+}
