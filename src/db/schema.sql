@@ -56,3 +56,25 @@ CREATE TABLE markets (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CHECK (base_asset <> quote_asset)
 );
+
+CREATE TYPE order_side AS ENUM ('buy', 'sell');
+CREATE TYPE order_type AS ENUM ('limit', 'market');
+CREATE TYPE order_status AS ENUM ('open', 'filled', 'cancelled');
+
+CREATE TABLE orders (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    market_id INTEGER NOT NULL REFERENCES markets(id),
+    client_order_id VARCHAR(36) NOT NULL,
+    side order_side NOT NULL,
+    type order_type NOT NULL,
+    price BIGINT CHECK (price > 0),
+    quantity BIGINT NOT NULL CHECK (quantity > 0),
+    remaining_quantity BIGINT NOT NULL CHECK (remaining_quantity BETWEEN 0 AND quantity),
+    status order_status NOT NULL CHECK DEFAULT 'open',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, client_order_id),
+    CHECK ((type = 'limit') = (price IS NOT NULL),
+    CHECK ((status = 'filled') = (remaining_quantity = 0))
+);
+
