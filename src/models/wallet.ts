@@ -56,12 +56,13 @@ export const createWalletTransaction = async (
     asset: string,
     type: TransactionType,
     availableChange: bigint,
-    heldChange: bigint
+    heldChange: bigint,
+    refs: {orderId?: number; tradeId?: number} = {}
 ) => {
     await db.query(
-        `INSERT INTO wallet_transactions (user_id, asset, type, available_change, held_change)
-        VALUES ($1, $2, $3, $4, $5)`,
-        [userId, asset, type, availableChange, heldChange]
+        `INSERT INTO wallet_transactions (user_id, asset, type, available_change, held_change, order_id, trade_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [userId, asset, type, availableChange, heldChange, refs.orderId ?? null, refs.tradeId ?? null]
     );
 };
 
@@ -118,4 +119,20 @@ export const releaseFunds = async (
         [userId, asset, amount]
     );
     return  result.rows[0];
-}
+};
+
+export const spendHeld = async (
+    db: Pool | PoolClient,
+    userId: number,
+    asset: string,
+    amount: bigint
+) => {
+    const result = await db.query(
+        `UPDATE wallets
+        SET held = held - $3
+        WHERE user_id = $1 AND asset = $2 AND held >= $3
+        RETURNING asset, available, held`,
+        [userId, asset, amount]
+    );
+    return result.rows[0];
+};
