@@ -76,4 +76,4 @@ export const lockMarketSymbol = async (db: PoolClient, symbol: string) => {
         [symbol]
     );
     return result.rows[0];
-}
+};

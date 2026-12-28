@@ -72,4 +72,12 @@ export const findRestingOrders = async(
         [marketId, side, priceLimit]
     );
     return result.rows;
+};
+
+export const findOrderById = async(
+    db: Pool | PoolClient,
+    id: number
+) => {
+    const result = await db.query(`SELECT * FROM orders WHERE id = $1`, [id]);
+    return result.rows[0];
 }
