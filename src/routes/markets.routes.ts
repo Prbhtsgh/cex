@@ -1,7 +1,7 @@
 import {Router} from "express";
 import type {Request} from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.ts";
-import { requrieAdmin } from "../middlewares/admin.middleware.ts";
+import { requireAdmin } from "../middlewares/admin.middleware.ts";
 import { addMarket, changeMarketStatus, getMarket, listMarkets } from "../services/market.service.ts";
 import { AppError } from "../utils/AppError.ts";
 
@@ -9,7 +9,7 @@ const router = Router();
 
 const marketSymbol = (req: Request) => String(req.params.symbol).toUpperCase();
 
-router.post("/", verifyJWT, requrieAdmin, async(req, res) => {
+router.post("/", verifyJWT, requireAdmin, async(req, res) => {
     const {base_asset, quote_asset, tick_size, lot_size} = req.body ?? {};
     if(typeof base_asset !== "string" || typeof quote_asset !== "string"){
         throw new AppError(404, "Asset not found");
@@ -39,12 +39,12 @@ router.get("/:symbol", async(req, res) => {
     return res.status(200).json({market});
 });
 
-router.post("/:symbol/halt", verifyJWT, requrieAdmin, async(req, res) => {
+router.post("/:symbol/halt", verifyJWT, requireAdmin, async(req, res) => {
     await changeMarketStatus(marketSymbol(req), "halted");
     return res.status(200).json({message: "Market resumed"});
 });
 
-router.post("/:symbol/resume", verifyJWT, requrieAdmin, async (req, res) => {
+router.post("/:symbol/resume", verifyJWT, requireAdmin, async (req, res) => {
     await changeMarketStatus(marketSymbol(req), "active");
     return res.status(200).json({message: "Market resumed"});
 });

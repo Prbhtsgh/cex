@@ -51,7 +51,7 @@ CREATE TABLE markets (
     base_asset VARCHAR(10) NOT NULL REFERENCES assets(symbol),
     quote_asset VARCHAR(10) NOT NULL REFERENCES assets(symbol),
     tick_size BIGINT NOT NULL CHECK (tick_size > 0),
-    lot_size BIGINT NOT NULL (lot_size > 0),
+    lot_size BIGINT NOT NULL CHECK (lot_size > 0),
     status market_status NOT NULL DEFAULT 'active',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CHECK (base_asset <> quote_asset)

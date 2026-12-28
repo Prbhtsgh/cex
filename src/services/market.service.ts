@@ -16,13 +16,13 @@ const formatMarket = (market: any, baseDecimals: number, quoteDecimals: number) 
     tick_size: formatAmount(BigInt(market.tick_size), quoteDecimals),
     lot_size: formatAmount(BigInt(market.lot_size), baseDecimals),
     status: market.status,
-    create_at: market.created_at,
+    created_at: market.created_at,
 });
 
 const parseSize = (text: unknown, decimals: number, name: string) => {
     const size = parseAmount(text, decimals);
     if(size === null || size === 0n || size > MAX_WHOLE_UNITS * 10n ** BigInt(decimals)){
-        throw new AppError(400, "Invalid ${name");
+        throw new AppError(400, "Invalid ${name}");
     }
     return size;
 };
@@ -78,6 +78,6 @@ export const changeMarketStatus = async (symbol: string, status: MarketStatus) =
     await getMarket(symbol);
     const updated = await updateMarketStatus(pool, symbol, status);
     if(!updated){
-        throw new AppError(409, "Market is already ${status}");
+        throw new AppError(409, `Market is already ${status}`);
     }
 };
