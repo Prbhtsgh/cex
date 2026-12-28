@@ -43,3 +43,16 @@ CREATE TABLE wallet_transactions (
 );
 
 CREATE INDEX wallet_transactions_user_idx ON wallet_transactions (user_id, id DESC);
+CREATE TYPE market_status AS ENUM ('active', 'halted');
+
+CREATE TABLE markets (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    symbol VARCHAR(21) NOT NULL UNIQUE,
+    base_asset VARCHAR(10) NOT NULL REFERENCES assets(symbol),
+    quote_asset VARCHAR(10) NOT NULL REFERENCES assets(symbol),
+    tick_size BIGINT NOT NULL CHECK (tick_size > 0),
+    lot_size BIGINT NOT NULL (lot_size > 0),
+    status market_status NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (base_asset <> quote_asset)
+);
