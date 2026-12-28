@@ -74,7 +74,26 @@ CREATE TABLE orders (
     status order_status NOT NULL CHECK DEFAULT 'open',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (user_id, client_order_id),
-    CHECK ((type = 'limit') = (price IS NOT NULL),
+    CHECK ((type = 'limit') = (price IS NOT NULL)),
     CHECK ((status = 'filled') = (remaining_quantity = 0))
+);
+
+CREATE INDEX orders_asks_idx ON orders (market_id, price, id) WHERE status = 'open' AND side = 'sell';
+CREATE INDEX orders_bids_idx ON orders (market_id, price DESC, id) WHERE status = 'open' AND side = 'buy';
+CREATE INDEX orders_user_idx ON orders (user_id, id DESC);
+
+CREATE TABLE trades(
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    market_id INTEGER NOT NULL REFERENCES markets(id),
+    buy_order_id INTEGER NOT NULL REFERENCES orders(id),
+    sell_order_id INTEGER NOT NULL REFERENCES orders(id),
+    taker_side order_side NOT NULL,
+    price BIGINT NOT NULL CHECK (price > 0),
+    quantity BIGINT NOT NULL CHECK (quantity > 0),
+    quote_amount BIGINT NOT NULL CHECK (quote_amount > 0),
+    buyer_fee BIGINT NOT NULL CHECK (buyer_fee >= 0),
+    seller_fee BIGINT NOT NULL CHECK (seller_fee >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (buy_order_id <> sell_order_id)
 );
 
