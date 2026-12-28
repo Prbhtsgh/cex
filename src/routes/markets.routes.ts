@@ -41,7 +41,7 @@ router.get("/:symbol", async(req, res) => {
 
 router.post("/:symbol/halt", verifyJWT, requireAdmin, async(req, res) => {
     await changeMarketStatus(marketSymbol(req), "halted");
-    return res.status(200).json({message: "Market resumed"});
+    return res.status(200).json({message: "Market halted"});
 });
 
 router.post("/:symbol/resume", verifyJWT, requireAdmin, async (req, res) => {

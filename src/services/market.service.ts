@@ -22,7 +22,7 @@ const formatMarket = (market: any, baseDecimals: number, quoteDecimals: number) 
 const parseSize = (text: unknown, decimals: number, name: string) => {
     const size = parseAmount(text, decimals);
     if(size === null || size === 0n || size > MAX_WHOLE_UNITS * 10n ** BigInt(decimals)){
-        throw new AppError(400, "Invalid ${name}");
+        throw new AppError(400, `Invalid ${name}`);
     }
     return size;
 };
