@@ -14,7 +14,7 @@ type NewOrder = {
 export const createOrder = async(db: Pool | PoolClient, order: NewOrder) => {
     const result = await db.query(
         `INSERT INTO orders
-        (user_id, market_id, client_order_id, side, type, price, quantity, remaining_quantiy)
+        (user_id, market_id, client_order_id, side, type, price, quantity, remaining_quantity)
         VALUES($1, $2, $3, $4, $5, $6, $7, $7)
         RETURNING *`,
         [
@@ -30,15 +30,15 @@ export const createOrder = async(db: Pool | PoolClient, order: NewOrder) => {
     return result.rows[0];
 };
 
-export const fillOrder = async (db: PoolClient, id: number, quantiy: bigint) => {
+export const fillOrder = async (db: PoolClient, id: number, quantity: bigint) => {
     const result = await db.query(
         `UPDATE orders
-        SET remaining_quantity = remaining_quantiy - $2,
-        status = CASE WHEN remaining_quantiy = $2
+        SET remaining_quantity = remaining_quantity - $2,
+        status = CASE WHEN remaining_quantity = $2
         THEN 'filled'::order_status ELSE status END
         WHERE id = $1 AND status = 'open'
         RETURNING *`,
-        [id, quantiy]
+        [id, quantity]
     );
     return result.rows[0];
 };
@@ -46,7 +46,7 @@ export const fillOrder = async (db: PoolClient, id: number, quantiy: bigint) => 
 export const cancelOrder = async (db: PoolClient, id: number) => {
     const result = await db.query(
         `UPDATE orders
-        SET status = 'cancelled
+        SET status = 'cancelled'
         WHERE id = $1 AND status = 'open'
         RETURNING *`,
         [id]
