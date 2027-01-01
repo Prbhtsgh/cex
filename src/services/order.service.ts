@@ -109,3 +109,14 @@ const placeInTransaction = (userId: number, input: LimitOrderInput) => withTrans
         self_trade_cancelled: selfCrossed.map((own) => own.id),
     };
 });
+
+export const placeOrder = async (userId: number, input: LimitOrderInput) => {
+    try{
+        return await placeInTransaction(userId, input);
+    } catch (err: any){
+        if(err.code === "23505" && err.constraint === "orders_user_id_client_order_id_key"){
+            throw new AppError(409, "client_order_id already used");
+        }
+        throw err;
+    }
+};
