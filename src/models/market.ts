@@ -67,7 +67,7 @@ export const updateMarketStatus = async (
 
 export const lockMarketBySymbol = async (db: PoolClient, symbol: string) => {
     const result = await db.query(
-        `SELECT m.*, b.decimals AS base_decimals q.decimals, AS quote_decimals
+        `SELECT m.*, b.decimals AS base_decimals q.decimals AS quote_decimals
         FROM markets m
         JOIN assets b ON b.symbol = m.base_asset
         JOIN assets q ON q.symbol = m.quote_asset
