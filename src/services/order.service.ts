@@ -1,10 +1,11 @@
 import {randomUUID} from "node:crypto";
-import {withTransaction} from "../db/index.ts";
+import {pool, withTransaction} from "../db/index.ts";
 import {computeFills} from "../engine/matching.ts";
 import type {Side} from "../engine/matching.ts";
 import { heldFor, releaseOrder, settleFill } from "../engine/settle.ts";
-import { lockMarketBySymbol, lockMarketById } from "../models/market.ts";
-import {createOrder, findOrderById, findRestingOrders} from "../models/order.ts";
+import { lockMarketBySymbol, lockMarketById, findMarketBySymbol } from "../models/market.ts";
+import {createOrder, findOrderById, findRestingOrders, findOrdersByUserId, findOrderDetails} from "../models/order.ts";
+import type { OrderFilters } from "../models/order.ts";
 import { createWalletTransaction, holdFunds } from "../models/wallet.ts";
 import { AppError } from "../utils/AppError.ts";
 import { formatAmount, parseAmount } from "../utils/amount.ts";
@@ -143,3 +144,11 @@ export const cancelUserOrder = (userId: number, orderId: number) =>
         const decimals = order.side === "buy" ? market.quote_decimals : market.base_decimals;
         return {asset, amount: formatAmount(amount, decimals)};
     });
+
+ export const getOrder = async (userId: number, orderId: number) => {
+    const row = await findOrderDetails(pool, orderId);
+    if(!row || row.user_id !== userId){
+        throw new AppError(404, "Order not found");
+    }
+    return formatOrder(row, row);
+};

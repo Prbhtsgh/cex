@@ -124,4 +124,4 @@ export const findOrdersByUserId = async (
         [userId, filters.market, filters.status, filters.clientOrderId, cursor, limit + 1]
     );
     return result.rows;
-}
+};
