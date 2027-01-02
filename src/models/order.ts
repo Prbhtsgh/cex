@@ -93,4 +93,35 @@ export const findOrderDetails = async (db: Pool | PoolClient, id: number) => {
         [id]
     );
     return result.rows[0];
+};
+
+export type OrderFilters = {
+    market: string | null;
+    status: string | null;
+    clientOrderId: string | null;
+};
+
+export const findOrdersByUserId = async (
+    db: Pool | PoolClient,
+    userId: number,
+    filters: OrderFilters,
+    limit: number,
+    cursor: number | null
+) => {
+    const result = await db.query(
+        `SELECT o.*, m.symbol, b.decimals, AS base_decimals, q.decimals AS quote_decimals
+        FROM orders o
+        JOIN markets m ON m.id = o.market_id
+        JOIN assets b ON b.symbol = m.base_asset
+        JOIN assets q ON q.symbol = m.quote_asset
+        WHERE o.user_id = $1
+        AND ($2::text IS NULL OR m.symbol = $2)
+        AND ($3::order_status IS NULL OR o.status = $3)
+        AND ($4::text IS NULL OR o.client_order_id = $4)
+        AND ($5::int IS NULL OR o.id < $5)
+        ORDER BY o.id DESC
+        LIMIT $6`,
+        [userId, filters.market, filters.status, filters.clientOrderId, cursor, limit + 1]
+    );
+    return result.rows;
 }
