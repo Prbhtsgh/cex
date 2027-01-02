@@ -26,3 +26,11 @@ export const saveOrderBook = async(symbol: string, book: OrderBook) => {
         console.error("Could not save the order book", error);
     }
 };
+
+export const deleteOrderBook = async (symbol: string) => {
+    try{
+        await redis.del(orderBookKey(symbol));
+    } catch(error){
+        console.error("Could not delete the cached order book", error);
+    }
+}
