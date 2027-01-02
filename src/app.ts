@@ -2,6 +2,7 @@ import express from "express";
 import authRouter from "./routes/auth.routes.ts"
 import walletsRouter from "./routes/wallets.routes.ts";
 import marketsRouter from "./routes/markets.routes.ts";
+import ordersRouter from "./routes/wallets.routes.ts";
 import type {Request, Response, NextFunction} from "express";
 import { AppError } from "./utils/AppError";
 
@@ -11,6 +12,7 @@ app.use(express.json());
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/wallets", walletsRouter);
 app.use("/api/v1/markets", marketsRouter);
+app.use("/api/v1/orders", ordersRouter);
 
 app.use((_req: Request, res: Response, _next: NextFunction) => {
     throw new AppError(404, "Route not found");
