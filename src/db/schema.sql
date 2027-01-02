@@ -105,3 +105,14 @@ ALTER TABLE wallet_transactions
     ADD COLUMN order_id INTEGER REFERENCES orders(id),
     ADD COLUMN trade_id INTEGER REFERENCES trades(id);
 
+CREATE TYPE engine_command_type AS ENUM ('place', 'cancel');
+
+CREATE TABLE engine_commands (
+    command_id UUID PRIMARY KEY,
+    type engine_command_type NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    status_code INTEGER NOT NULL,
+    response JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
