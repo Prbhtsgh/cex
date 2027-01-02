@@ -125,3 +125,17 @@ export const findOrdersByUserId = async (
     );
     return result.rows;
 };
+
+export const findBookLevels = async (db: Pool | PoolClient, marketId: number, side: Side, depth: number) => {
+    const direction = side === "sell" ? "ASC" : "DESC";
+    const result = await db.query(
+        `SELECT price, SUM(remaining_quantity) AS quantity
+        FROM orders
+        WHERE market_id = $1 AND side = $2 AND status = 'open'
+        GROUP BY price
+        ORDER BY price ${direction}
+        LIMIT $3`,
+        [marketId, side, depth]
+    );
+    return result.rows;
+};
