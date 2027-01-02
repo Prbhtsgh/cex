@@ -9,6 +9,7 @@ import type { OrderFilters } from "../models/order.ts";
 import { createWalletTransaction, holdFunds } from "../models/wallet.ts";
 import { AppError } from "../utils/AppError.ts";
 import { formatAmount, parseAmount } from "../utils/amount.ts";
+import { deleteOrderBook } from "../redis/cache.ts";
 
 const MAX_PRICE = 10_000_000n;
 const MAX_QUANTITY = 1_000n;
@@ -112,7 +113,9 @@ const placeInTransaction = (userId: number, input: LimitOrderInput) => withTrans
 
 export const placeOrder = async (userId: number, input: LimitOrderInput) => {
     try{
-        return await placeInTransaction(userId, input);
+        const result = await placeInTransaction(userId, input);
+        await deleteOrderBook(input.market);
+        return result;
     } catch (err: any){
         if(err.code === "23505" && err.constraint === "orders_user_id_client_order_id_key"){
             throw new AppError(409, "client_order_id already used");
@@ -121,20 +124,17 @@ export const placeOrder = async (userId: number, input: LimitOrderInput) => {
     }
 };
 
-export const cancelUserOrder = (userId: number, orderId: number) => 
-    withTransaction(async(client) => {
+const cancelInTransaction = (userId: number, orderId: number) =>
+    withTransaction(async (client) => {
         const found = await findOrderById(client, orderId);
-
         if(!found || found.user_id !== userId){
             throw new AppError(404, "Order not found");
         }
-
         const market = await lockMarketById(client, found.market_id);
         const order = await findOrderById(client, orderId);
         if(order.status !== "open"){
             throw new AppError(409, "Order is not open");
         }
-
         const {asset, amount} = await releaseOrder(client, market, order.side, {
             id: order.id,
             userId: order.user_id,
@@ -142,8 +142,14 @@ export const cancelUserOrder = (userId: number, orderId: number) =>
             remaining: BigInt(order.remaining_quantity),
         });
         const decimals = order.side === "buy" ? market.quote_decimals : market.base_decimals;
-        return {asset, amount: formatAmount(amount, decimals)};
+        return {symbol: market.symbol, released: {asset, amount: formatAmount(amount, decimals)}};
     });
+
+export const cancelUserOrder = async (userId: number, orderId: number) => {
+    const {symbol, released} = await cancelInTransaction(userId, orderId);
+    await deleteOrderBook(symbol);
+    return released;
+};
 
  export const getOrder = async (userId: number, orderId: number) => {
     const row = await findOrderDetails(pool, orderId);
