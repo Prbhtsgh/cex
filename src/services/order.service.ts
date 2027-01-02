@@ -3,7 +3,7 @@ import {withTransaction} from "../db/index.ts";
 import {computeFills} from "../engine/matching.ts";
 import type {Side} from "../engine/matching.ts";
 import { heldFor, releaseOrder, settleFill } from "../engine/settle.ts";
-import { lockMarketBySymbol } from "../models/market.ts";
+import { lockMarketBySymbol, lockMarketById } from "../models/market.ts";
 import {createOrder, findOrderById, findRestingOrders} from "../models/order.ts";
 import { createWalletTransaction, holdFunds } from "../models/wallet.ts";
 import { AppError } from "../utils/AppError.ts";
@@ -119,3 +119,27 @@ export const placeOrder = async (userId: number, input: LimitOrderInput) => {
         throw err;
     }
 };
+
+export const cancelUserOrder = (userId: number, orderId: number) => 
+    withTransaction(async(client) => {
+        const found = await findOrderById(client, orderId);
+
+        if(!found || found.user_id !== userId){
+            throw new AppError(404, "Order not found");
+        }
+
+        const market = await lockMarketById(client, found.market_id);
+        const order = await findOrderById(client, orderId);
+        if(order.status !== "open"){
+            throw new AppError(409, "Order is not open");
+        }
+
+        const {asset, amount} = await releaseOrder(client, market, order.side, {
+            id: order.id,
+            userId: order.user_id,
+            price: BigInt(order.price),
+            remaining: BigInt(order.remaining_quantity),
+        });
+        const decimals = order.side === "buy" ? market.quote_decimals : market.base_decimals;
+        return {asset, amount: formatAmount(amount, decimals)};
+    });
