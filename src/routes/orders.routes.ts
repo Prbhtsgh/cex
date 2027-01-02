@@ -1,6 +1,6 @@
 import {Router} from "express";
 import {verifyJWT} from "../middlewares/auth.middleware.ts";
-import { placeOrder } from "../services/order.service.ts";
+import { placeOrder, cancelUserOrder } from "../services/order.service.ts";
 import { AppError } from "../utils/AppError.ts";
 
 const router = Router();
@@ -33,6 +33,16 @@ router.post("/", async(req, res) => {
         clientOrderId: client_order_id,
     });
     return res.status(201).json({message: "Order placed", ...result});
+});
+
+router.post("/:id/cancel", async(req, res) => {
+    const id = Number(req.params.id);
+    if(!Number.isInteger(id) || id < 1 || id > 2147483647){
+        throw new AppError(400, "Invalid order id");
+    }
+
+    const released = await cancelUserOrder(res.locals.userId, id);
+    return res.status(200).json({message: "Order cancelled", released});
 });
 
 export default router;
