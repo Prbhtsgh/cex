@@ -114,5 +114,5 @@ CREATE TABLE engine_commands (
     status_code INTEGER NOT NULL,
     response JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+)
 
