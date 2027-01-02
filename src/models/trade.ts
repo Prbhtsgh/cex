@@ -61,3 +61,17 @@ export const findTradesByUserId = async (
     );
     return result.rows;
 };
+
+export const findTradesByMarketId = async (
+    db: Pool | PoolClient, marketId: number, limit: number
+) => {
+    const result = await db.query(
+        `SELECT id, price, quantity, taker_side, created_at
+        FROM trades
+        WHERE market_id = $1
+        ORDER BY id DESC
+        LIMIT $2`,
+        [marketId, limit]
+    );
+    return result.rows;
+};
