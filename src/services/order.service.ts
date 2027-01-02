@@ -152,3 +152,18 @@ export const cancelUserOrder = (userId: number, orderId: number) =>
     }
     return formatOrder(row, row);
 };
+
+export const listOrders = async (userId: number, filters: OrderFilters, limit: number, cursor: number | null) => {
+    if(filters.market !== null && !(await findMarketBySymbol(pool, filters.market))){
+        throw new AppError(404, "Market not found");
+    }
+
+    const rows = await findOrdersByUserId(pool, userId, filters, limit, cursor);
+    const hasMore = rows.length > limit;
+    const page = rows.slice(0, limit);
+
+    return {
+        orders: page.map((row) => formatOrder(row, row)),
+        next_cursor: hasMore ? page.at(-1).id : null,
+    };
+};
