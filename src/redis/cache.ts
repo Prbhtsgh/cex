@@ -17,3 +17,12 @@ export const readOrderBook = async(symbol: string): Promise<OrderBook | null> =>
     }
 };
 
+export const saveOrderBook = async(symbol: string, book: OrderBook) => {
+    try{
+        await redis.set(orderBookKey(symbol), JSON.stringify(book), {
+            expiration: {type: "EX", value: ORDER_BOOK_SECONDS},
+        });
+    } catch (error){
+        console.error("Could not save the order book", error);
+    }
+};
