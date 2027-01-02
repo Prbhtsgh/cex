@@ -77,3 +77,18 @@ export const lockMarketBySymbol = async (db: PoolClient, symbol: string) => {
     );
     return result.rows[0];
 };
+
+export const lockMarketById = async (
+    db: PoolClient, id: number
+) => {
+    const result = await db.query(
+        `SELECT m.*, b.decimals AS base_decimals, q.decimals AS quote_decimals
+        FROM markets m
+        JOIN assets b ON b.symbol = m.base_asset
+        JOIN assets q ON q.symbol = m.quote_asset
+        WHERE m.id = $1
+        FOR UPDATE OF m`,
+        [id]
+    );
+    return result.rows[0];
+}
