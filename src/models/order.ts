@@ -109,7 +109,7 @@ export const findOrdersByUserId = async (
     cursor: number | null
 ) => {
     const result = await db.query(
-        `SELECT o.*, m.symbol, b.decimals, AS base_decimals, q.decimals AS quote_decimals
+        `SELECT o.*, m.symbol, b.decimals AS base_decimals, q.decimals AS quote_decimals
         FROM orders o
         JOIN markets m ON m.id = o.market_id
         JOIN assets b ON b.symbol = m.base_asset

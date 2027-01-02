@@ -80,6 +80,8 @@ export const listTransactions = async(userId: number, asset: string | null, limi
             type: row.type,
             available_change: formatAmount(BigInt(row.available_change), row.decimals),
             held_change: formatAmount(BigInt(row.held_change), row.decimals),
+            order_id: row.order_id,
+            trade_id: row.trade_id,
             created_at: row.created_at,
         })),
         next_cursor: hasMore ? page.at(-1).id: null,

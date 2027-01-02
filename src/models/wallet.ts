@@ -74,7 +74,7 @@ export const findTransactionsByUserId = async (
     cursor: number | null
 ) => {
     const result = await db.query(
-        `SELECT t.id, t.asset, t.type, t.available_change, t.held_change, t.created_at, a.decimals
+        `SELECT t.id, t.asset, t.type, t.available_change, t.held_change, t.order_id, t.trade_id, t.created_at, a.decimals
         FROM wallet_transactions t
         JOIN assets a ON a.symbol = t.asset
         WHERE t.user_id = $1

@@ -36,3 +36,28 @@ export const createTrade = async (
     );
     return result.rows[0];
 };
+
+export const findTradesByUserId = async (
+    db: Pool | PoolClient,
+    userId: number,
+    market: string | null,
+    limit: number,
+    cursor: number | null
+) => {
+    const result = await db.query(
+        `SELECT t.*, o.id AS o.side, m.symbol, m.base_asset, m.quote_asset,
+        b.decimals AS base_decimals, q.decimals AS quote_decimals
+        FROM trades t
+        JOIN orders o ON o.id IN (t.buy_order_id, t.sell_order_id)
+        JOIN markets m ON m.id = t.market_id
+        JOIN assets b ON b.symbol = m.base_asset
+        JOIN assets q ON q.symbol = m.quote_asset
+        WHERE o.user_id = $1
+        AND ($2::text IS NULL OR m.symbol = $2)
+        AND ($3::int IS NULL OR t.id < $3)
+        ORDER BY t.id DESC
+        LIMIT $4`,
+        [userId, market, cursor, limit + 1]
+    );
+    return result.rows;
+};
