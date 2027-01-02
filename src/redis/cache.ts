@@ -33,4 +33,4 @@ export const deleteOrderBook = async (symbol: string) => {
     } catch(error){
         console.error("Could not delete the cached order book", error);
     }
-}
+};
