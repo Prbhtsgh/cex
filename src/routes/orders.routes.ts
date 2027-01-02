@@ -19,7 +19,7 @@ router.post("/", async(req, res) => {
         throw new AppError(400, "type must be limit or market");
     }
     if(price === undefined){
-        throw new AppError(400, "prcie is required for limit orders");
+        throw new AppError(400, "price is required for limit orders");
     }
     if(client_order_id !== undefined && (typeof client_order_id !== "string" || client_order_id.length < 1 || client_order_id.length > 36)){
         throw new AppError(400, "client_order_id must be 1-36 characters");

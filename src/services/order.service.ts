@@ -8,7 +8,6 @@ import {createOrder, findOrderById, findRestingOrders} from "../models/order.ts"
 import { createWalletTransaction, holdFunds } from "../models/wallet.ts";
 import { AppError } from "../utils/AppError.ts";
 import { formatAmount, parseAmount } from "../utils/amount.ts";
-import { parse } from "node:path";
 
 const MAX_PRICE = 10_000_000n;
 const MAX_QUANTITY = 1_000n;

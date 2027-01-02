@@ -2,7 +2,7 @@ import express from "express";
 import authRouter from "./routes/auth.routes.ts"
 import walletsRouter from "./routes/wallets.routes.ts";
 import marketsRouter from "./routes/markets.routes.ts";
-import ordersRouter from "./routes/wallets.routes.ts";
+import ordersRouter from "./routes/orders.routes.ts";
 import type {Request, Response, NextFunction} from "express";
 import { AppError } from "./utils/AppError";
 
