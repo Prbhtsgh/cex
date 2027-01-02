@@ -80,4 +80,17 @@ export const findOrderById = async(
 ) => {
     const result = await db.query(`SELECT * FROM orders WHERE id = $1`, [id]);
     return result.rows[0];
+};
+
+export const findOrderDetails = async (db: Pool | PoolClient, id: number) => {
+    const result = await db.query(
+        `SELECT o.*, m.symbol, b.decimals AS base_decimals, q.decimals AS quote_decimals
+        FROM orders o
+        JOIN markets m ON m.id = o.market_id
+        JOIN assets b ON b.symbol = m.base_asset
+        JOIN assets q ON q.symbol = m.quote_asset
+        WHERE o.id = $1`,
+        [id]
+    );
+    return result.rows[0];
 }
